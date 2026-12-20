@@ -29,6 +29,12 @@ First launch asks for one or two people (name, age). Each has a heart-rate limit
 or one set by their doctor) and their own history. Pick who trains on the home screen.
 History stays on the device (localStorage, persistent storage requested). Demo runs and runs under a minute are not saved.
 
+## Screen
+- Made for a phone in portrait (the parents have no tablet). Installed from "Add to Home screen" it stays in portrait.
+- The workout screen is exactly one screen high: no scrolling while rowing, numbers grow with the space.
+  During an alert the small lines are hidden so the pulse stays visible. Turned sideways it switches to two columns.
+- Checked at 360x680 (Chrome), 360x740 (installed), 360x680 with "Text mai mare", and 760x290 (landscape).
+
 ## 8-week plan and "Cum a fost?"
 - `PLAN` in `js/workouts.js`: 8 weeks x 3 sessions (technique, then easy, intervals, endurance; mobility weekly; strength in week 8).
   After week 8, weeks 6-8 repeat. The home screen shows "Antrenamentul de azi" for the chosen person.

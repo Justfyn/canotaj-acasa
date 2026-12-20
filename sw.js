@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION after changing any file.
-const VERSION = 'canotaj-v4';
+const VERSION = 'canotaj-v5';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'js/ble.js', 'js/workouts.js', 'js/coach.js', 'js/anim.js', 'js/app.js'];
 

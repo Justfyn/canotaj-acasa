@@ -48,21 +48,21 @@
   <section id="home" class="screen">
     <h1>Canotaj acasă</h1>
     <div id="people" class="people" role="group" aria-label="Cine se antrenează"></div>
+    <button id="voiceBanner" class="banner" data-go="settings" hidden>Vocea în limba română nu este instalată. Apasă aici pentru ajutor.</button>
+    <button class="btn primary today" id="btnToday"><span id="todayTitle"></span><span id="todayInfo" class="today-info"></span></button>
+    <button class="btn" data-go="plan">Planul meu</button>
     <div id="status" class="status off" role="status">Aparat: neconectat</div>
     <button class="btn" id="btnConnect">Conectează aparatul</button>
     <p id="connectHelp" class="hint" role="alert"></p>
-    <button class="btn primary today" id="btnToday"><span id="todayTitle"></span><span id="todayInfo" class="today-info"></span></button>
-    <button class="linkbtn" data-go="plan">Vezi tot planul ›</button>
     <button class="btn" data-go="lesson">Învață tehnica</button>
-    <button class="btn" data-go="workouts">Antrenamente</button>
+    <button class="btn" data-go="workouts">Toate antrenamentele</button>
     <button class="btn" data-go="history">Istoric</button>
     <button class="btn light" data-go="settings">Setări</button>
-    <button id="voiceBanner" class="banner" data-go="settings" hidden>Vocea în limba română nu este instalată. Apasă aici pentru ajutor.</button>
   </section>
 
   <!-- Workout list -->
   <section id="workouts" class="screen">
-    <div class="topbar"><button class="back" data-back="home">‹ Înapoi</button><h2>Antrenamente</h2></div>
+    <div class="topbar"><button class="back" data-back="home">‹ Înapoi</button><h2>Toate antrenamentele</h2></div>
     <div id="workoutList"></div>
   </section>
 
@@ -151,11 +151,11 @@
     <div id="phase" class="phase"></div>
     <h2 id="lessonTitle"></h2>
     <p id="lessonText" class="big-text"></p>
+    <button class="btn small light" id="lessonRepeat">Ascultă din nou</button>
     <div id="lessonDots" class="dots"></div>
     <div class="row-btns">
-      <button class="btn small" id="lessonPrev">‹ Înapoi</button>
-      <button class="btn small" id="lessonRepeat">Repetă</button>
-      <button class="btn small primary" id="lessonNext">Înainte ›</button>
+      <button class="btn" id="lessonPrev">‹ Anterior</button>
+      <button class="btn primary" id="lessonNext">Următorul ›</button>
     </div>
   </section>
 

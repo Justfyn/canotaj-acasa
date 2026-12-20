@@ -15,7 +15,7 @@ h2 { font-size: 1.3rem; margin: 8px 0; }
 h3 { font-size: 1.15rem; margin: 4px 0 8px; }
 .big-text { font-size: 1.1rem; line-height: 1.5; }
 .card { background: var(--card); border-radius: 16px; padding: 16px; margin: 12px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-.hint { color: var(--muted); font-size: .85rem; }
+.hint { color: var(--muted); font-size: .95rem; line-height: 1.4; }
 .warn { color: var(--warn); font-weight: 600; }
 button { font-family: inherit; }
 
@@ -31,8 +31,13 @@ button { font-family: inherit; }
 .row-btns { display: flex; gap: 10px; }
 .row-btns .btn { flex: 1; }
 
-.topbar { display: flex; align-items: center; gap: 8px; }
-.back { background: none; border: 0; font-size: 1.05rem; color: var(--primary); padding: 12px 8px 12px 0; cursor: pointer; min-height: 48px; }
+.topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.topbar h2 { margin: 0; line-height: 1.2; }
+.back { flex: none; background: #dde6f3; border: 0; border-radius: 14px; font-size: 1.05rem; font-weight: 600; color: var(--text);
+  padding: 10px 16px; min-height: 56px; cursor: pointer; }
+.back:active { transform: scale(.97); }
+/* "Începe" stays on screen even when the step list is long. */
+#btnStart { position: sticky; bottom: 12px; box-shadow: 0 4px 14px rgba(11, 91, 211, .35); }
 
 .status { padding: 10px 14px; border-radius: 12px; font-weight: 600; margin-bottom: 8px; }
 .status.off { background: #fde8e8; color: var(--danger); }
@@ -43,10 +48,10 @@ button { font-family: inherit; }
 
 .today { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; }
 .today.rested { background: #dde6f3; color: var(--text); }
-.today-info { font-size: .85rem; font-weight: 500; opacity: .9; }
-.linkbtn { display: block; margin: -4px auto 8px; background: none; border: 0; color: var(--primary); font-size: 1rem; font-weight: 600; padding: 8px 12px; min-height: 44px; cursor: pointer; }
-.feel-btns { display: flex; flex-direction: column; gap: 0; }
-@media (min-width: 560px) { .feel-btns { flex-direction: row; gap: 10px; } .feel-btns .btn { flex: 1; } }
+.today { min-height: 96px; font-size: 1.2rem; }
+.today-info { font-size: 1rem; font-weight: 500; line-height: 1.3; }
+.feel-btns { display: flex; gap: 8px; }
+.feel-btns .btn { flex: 1; margin: 6px 0; padding: 12px 4px; min-height: 72px; }
 .feel-btns .btn[data-feel="usor"] { background: #e3f4e5; }
 .feel-btns .btn[data-feel="greu"] { background: #fde8e8; }
 .week { background: var(--card); border-radius: 16px; padding: 12px 16px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
@@ -66,51 +71,72 @@ button { font-family: inherit; }
 .wcard { cursor: pointer; }
 .wcard h3, .hcard h3 { margin: 0 0 4px; font-size: 1.2rem; }
 .wcard .meta, .hcard .meta { color: var(--muted); font-size: .9rem; }
-.badge { display: inline-block; padding: 2px 10px; border-radius: 10px; background: #e7eefb; color: var(--primary); font-size: .8rem; font-weight: 600; margin-right: 6px; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 10px; background: #e7eefb; color: var(--primary); font-size: .9rem; font-weight: 600; margin-right: 6px; }
 .steps { font-size: 1rem; line-height: 1.6; padding-left: 1.4em; }
 
-/* Workout screen: Pause and Stop always visible at the bottom. */
-#run.active { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-bottom: 0; }
-.run-body { flex: 1; }
+/* Workout screen: exactly one screen high, nothing to scroll while rowing.
+   The tiles take the space that is left and their numbers grow with it. */
+#run.active { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding: 8px 12px 0; overflow: hidden; }
+.run-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+/* During an alert: the message, the pulse and Continue/Stop matter; drop the small lines. */
+#run.alerting .run-title, #run.alerting .run-total { display: none; }
+.run-main { flex: none; display: flex; flex-direction: column; }
+.run-side { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.run-side[hidden] { display: none; }
 .run-head { text-align: center; }
-.run-title { color: var(--muted); font-size: .95rem; }
-.run-step { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
-.run-remaining { font-size: 4.2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.run-title { color: var(--muted); font-size: 1rem; }
+.run-step { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.run-remaining { font-size: min(26vw, 13vh); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; }
 .run-total { color: var(--muted); font-size: .9rem; }
-.progress { height: 12px; background: #dde6f3; border-radius: 6px; overflow: hidden; margin: 6px 0; }
+.progress { height: 12px; background: #dde6f3; border-radius: 6px; overflow: hidden; margin: 4px 0; }
 .progress div { height: 100%; width: 0; background: var(--primary); transition: width .5s; }
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
-.tile { background: var(--card); border-radius: 16px; padding: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-.tile .v { display: block; font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.tile .l { color: var(--muted); font-size: .85rem; }
+.tiles { flex: 1; min-height: 136px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; }
+.tile { container-type: size; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--card); border-radius: 16px; padding: 4px 6px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.tile .v { font-size: clamp(1.4rem, min(52cqh, 40cqi), 6rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.tile .l { color: var(--muted); font-size: 1rem; line-height: 1.15; margin-top: 2px; }
 .tile.hot { background: #fde8e8; }
 .tile.hot .v { color: var(--danger); }
 .tile.warn-tile { background: #fff3dc; }
-.say { min-height: 3.2em; background: #e7eefb; border-radius: 14px; padding: 12px; margin: 10px 0; font-size: 1.05rem; line-height: 1.4; }
-.ex-text { font-size: 1.3rem; line-height: 1.5; }
-.alert { background: #fde8e8; color: #8e1b1b; border-radius: 14px; padding: 12px; margin: 10px 0; font-size: 1.1rem; font-weight: 700; line-height: 1.4; }
-.run-controls { position: sticky; bottom: 0; display: flex; gap: 10px; background: var(--bg);
-  padding: 6px 0 calc(10px + env(safe-area-inset-bottom)); }
-.run-controls .btn { flex: 1; margin: 0; min-height: 72px; font-size: 1.25rem; }
+.say { min-height: 2.9em; background: #e7eefb; border-radius: 14px; padding: 10px 12px; margin: 8px 0 0; font-size: 1.15rem; line-height: 1.3; font-weight: 600; }
+.ex-text { font-size: 1.3rem; line-height: 1.4; font-weight: 500; }
+.alert { background: #fde8e8; color: #8e1b1b; border-radius: 14px; padding: 10px 12px; margin: 8px 0 0; font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
+#btnReconnect { margin: 8px 0 0; }
+.run-side .row-btns .btn { margin: 0; min-height: 60px; }
+.run-controls { flex: none; display: flex; gap: 10px; background: var(--bg);
+  padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); }
+.run-controls .btn { flex: 1; margin: 0; min-height: 72px; font-size: 1.3rem; }
 
-@media (orientation: landscape) and (min-width: 700px) {
-  .screen { max-width: 1100px; }
-  .run-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-  .run-remaining { font-size: 3.6rem; }
+/* Phone turned sideways: two columns so it still fits; portrait is the intended way. */
+@media (orientation: landscape) and (max-height: 520px) {
+  #run.active { padding-top: 4px; }
+  .run-body { flex-direction: row; gap: 12px; }
+  .run-main { flex: 1 1 50%; min-width: 0; overflow-y: auto; }
+  .run-side { flex: 1 1 50%; min-width: 0; }
+  .run-title, .run-total { display: none; }
+  .run-step { font-size: 1.25rem; }
+  .run-remaining { font-size: min(15vw, 22vh); }
+  .say, .alert { font-size: 1rem; min-height: 0; }
+  .run-side .row-btns .btn { min-height: 48px; }
+  .run-controls { padding: 6px 0 8px; }
+  .run-controls .btn { min-height: 52px; }
+  #lesson .figure { max-height: 60vh; }
 }
 
 .overlay { position: fixed; inset: 0; background: rgba(10, 20, 35, .55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
 .dlg { background: var(--card); border-radius: 20px; padding: 20px; width: 100%; max-width: 480px; }
 .dlg-q { font-size: 1.4rem; font-weight: 700; margin: 0 0 4px; }
 
-.figure { width: 100%; height: auto; background: #fff; border-radius: 16px; }
+.figure { display: block; width: 100%; height: auto; max-height: 34vh; background: #fff; border-radius: 16px; }
 .phase { text-align: center; font-weight: 700; color: var(--primary); min-height: 1.4em; margin-top: 6px; }
 .dots { display: flex; justify-content: center; gap: 8px; margin: 10px 0; }
 .dots span { width: 12px; height: 12px; border-radius: 50%; background: #c5d0de; }
 .dots span.on { background: var(--primary); }
+#lesson .row-btns { position: sticky; bottom: 0; background: var(--bg); padding: 4px 0 10px; }
 
 .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 1.05rem; margin: 10px 0; }
 .field input[type=number] { width: 110px; font-size: 1.2rem; padding: 10px; border-radius: 10px; border: 1px solid #c5d0de; }
 .field input[type=text] { width: 60%; font-size: 1.2rem; padding: 10px; border-radius: 10px; border: 1px solid #c5d0de; }
 .field.check { justify-content: flex-start; }
-.field input[type=checkbox] { width: 28px; height: 28px; }
+.field.check { min-height: 56px; cursor: pointer; }
+.field input[type=checkbox] { width: 36px; height: 36px; flex: none; accent-color: var(--primary); }

@@ -292,9 +292,9 @@ function renderRun(r) {
   $('runTotal').textContent = s ? `Pasul ${r.stepIdx + 1} din ${r.def.steps.length} · au trecut ${fmtTime(r.elapsed)} din ${fmtTime(r.total)}` : '';
   $('btnPause').textContent = r.paused ? 'Continuă' : 'Pauză';
   const a = r.alert, showAlert = !!a && ((r.paused && r.pauseReason !== 'user') || r.elapsed - a.at < 20);
-  $('runAlert').hidden = !showAlert;
+  $('runAlert').hidden = !showAlert; $('run').classList.toggle('alerting', showAlert);
   if (showAlert && $('runAlert').textContent !== a.text) $('runAlert').textContent = a.text;
-  $('runSay').hidden = showAlert && $('runSay').textContent === a.text;   // don't show the same words twice
+  $('runSay').hidden = showAlert;   // the alert matters more; the coach also says it aloud
   $('btnReconnect').hidden = !(r.isRow && !settings.demo && (r.pauseReason === 'link' || (rower && rower.state === 'failed')));
   $('btnReconnect').textContent = connecting ? 'Se conectează…' : 'Reconectează';
   if (r.isRow) {
@@ -454,7 +454,7 @@ function showLesson(i) {
   $('lessonText').textContent = st.say;
   $('lessonDots').innerHTML = LESSON.map((_, k) => `<span class="${k === lessonIdx ? 'on' : ''}"></span>`).join('');
   $('lessonPrev').disabled = lessonIdx === 0;
-  $('lessonNext').textContent = lessonIdx === LESSON.length - 1 ? 'Exersează ›' : 'Înainte ›';
+  $('lessonNext').textContent = lessonIdx === LESSON.length - 1 ? 'Exersează ›' : 'Următorul ›';
   figure.play(st.anim);
   Speaker.say(st.say, true);
 }
