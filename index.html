@@ -49,8 +49,10 @@
     <h1>Canotaj acasă</h1>
     <div id="people" class="people" role="group" aria-label="Cine se antrenează"></div>
     <div id="status" class="status off" role="status">Aparat: neconectat</div>
-    <button class="btn primary" id="btnConnect">Conectează aparatul</button>
+    <button class="btn" id="btnConnect">Conectează aparatul</button>
     <p id="connectHelp" class="hint" role="alert"></p>
+    <button class="btn primary today" id="btnToday"><span id="todayTitle"></span><span id="todayInfo" class="today-info"></span></button>
+    <button class="linkbtn" data-go="plan">Vezi tot planul ›</button>
     <button class="btn" data-go="lesson">Învață tehnica</button>
     <button class="btn" data-go="workouts">Antrenamente</button>
     <button class="btn" data-go="history">Istoric</button>
@@ -121,7 +123,25 @@
   <section id="done" class="screen">
     <h1>Bravo!</h1>
     <div class="card big-text" id="doneText"></div>
+    <div class="card" id="feelCard">
+      <p class="dlg-q">Cum a fost?</p>
+      <div class="feel-btns" id="feelBtns">
+        <button class="btn" data-feel="usor">Ușor</button>
+        <button class="btn" data-feel="potrivit">Potrivit</button>
+        <button class="btn" data-feel="greu">Greu</button>
+      </div>
+      <p id="feelReply" class="big-text" role="status" hidden></p>
+    </div>
     <button class="btn primary" id="btnHome">Acasă</button>
+  </section>
+
+  <!-- 8-week plan -->
+  <section id="plan" class="screen">
+    <div class="topbar"><button class="back" data-back="home">‹ Înapoi</button><h2 id="planTitle">Planul de 8 săptămâni</h2></div>
+    <p class="big-text">Trei antrenamente pe săptămână, cu o zi de pauză între ele. Dacă un antrenament ți se pare greu, îl repetăm. Pe lângă plan, poți face oricând „Mobilitate și echilibru”.</p>
+    <p id="planLevel" class="card"></p>
+    <div id="planList"></div>
+    <button class="btn small light" id="planReset">Reia planul de la început</button>
   </section>
 
   <!-- Technique lesson -->

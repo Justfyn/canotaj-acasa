@@ -41,6 +41,20 @@ button { font-family: inherit; }
 .banner { display: block; width: 100%; text-align: left; margin: 12px 0; padding: 14px; border: 0; border-radius: 14px;
   background: #fff3dc; color: var(--warn); font-size: 1rem; font-weight: 600; cursor: pointer; }
 
+.today { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; }
+.today.rested { background: #dde6f3; color: var(--text); }
+.today-info { font-size: .85rem; font-weight: 500; opacity: .9; }
+.linkbtn { display: block; margin: -4px auto 8px; background: none; border: 0; color: var(--primary); font-size: 1rem; font-weight: 600; padding: 8px 12px; min-height: 44px; cursor: pointer; }
+.feel-btns { display: flex; flex-direction: column; gap: 0; }
+@media (min-width: 560px) { .feel-btns { flex-direction: row; gap: 10px; } .feel-btns .btn { flex: 1; } }
+.feel-btns .btn[data-feel="usor"] { background: #e3f4e5; }
+.feel-btns .btn[data-feel="greu"] { background: #fde8e8; }
+.week { background: var(--card); border-radius: 16px; padding: 12px 16px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.week h3 { margin: 0 0 6px; }
+.week ol { margin: 0; padding-left: 0; list-style: none; }
+.week li { padding: 6px 0; font-size: 1rem; color: var(--muted); }
+.week li.done { color: var(--ok); }
+.week li.next { color: var(--primary); font-weight: 700; }
 .people { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .pbtn { flex: 1; min-width: 40%; min-height: 56px; border-radius: 16px; border: 2px solid #c5d0de; background: var(--card);
   font-size: 1.15rem; font-weight: 700; color: var(--text); cursor: pointer; }

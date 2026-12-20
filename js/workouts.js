@@ -90,6 +90,25 @@ const WORKOUTS = [
   },
 ];
 
+// 8 weeks, 3 sessions a week with a rest day between them. Builds from technique to longer and harder rowing;
+// mobility once or twice a week. A session felt as "Greu" (or a heart-rate stop) is repeated, not skipped.
+const PLAN = [
+  ['tehnica', 'mobilitate', 'tehnica'],
+  ['tehnica', 'usor15', 'mobilitate'],
+  ['usor15', 'mobilitate', 'usor15'],
+  ['usor15', 'intervale', 'mobilitate'],
+  ['intervale', 'usor15', 'mobilitate'],
+  ['intervale', 'anduranta', 'mobilitate'],
+  ['anduranta', 'intervale', 'mobilitate'],
+  ['anduranta', 'forta', 'intervale'],
+];
+const PLAN_STEPS = PLAN.flat();
+// After the 8 weeks, weeks 6-8 repeat ("menținere").
+function planSession(idx) {
+  const n = PLAN_STEPS.length, i = idx < n ? idx : n - 9 + ((idx - n) % 9);
+  return { idx, i, week: Math.floor(i / 3) + 1, day: (i % 3) + 1, done: idx >= n, workout: WORKOUTS.find(w => w.id === PLAN_STEPS[i]) };
+}
+
 const LESSON = [
   { title: 'Așezarea', anim: 'catch', say: 'Așază-te pe scaunul aparatului. Pune picioarele pe pedale și strânge cureaua peste partea cea mai lată a labei piciorului. Prinde mânerul cu ambele mâini, palmele în jos, fără să-l strângi tare.' },
   { title: 'Poziția de start', anim: 'catch', say: 'Aceasta este poziția de start. Genunchii îndoiți, gambele aproape verticale. Brațele întinse, spatele drept, aplecat puțin înainte din șolduri. Umerii jos, relaxați.' },

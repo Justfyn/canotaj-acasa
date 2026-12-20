@@ -59,7 +59,8 @@ class WorkoutRun {
     this.data = null; this.lastStrokes = null; this.strokes = 0; this.lastStrokeAt = 0;
     this.distance = 0; this.hrSum = 0; this.hrTime = 0; this.hrMax = 0; this.hrSamples = []; this.hrSeenAt = 0;
     this.lastCoachAt = -99; this.saidHalf = false; this.alert = null;
-    this.userOffset = 0;        // "Mai ușor" / "Mai greu", kept for the whole session
+    this.userOffset = settings.resAdjust || 0;  // person's level from "Cum a fost?", then "Mai ușor" / "Mai greu"
+    this.hrPauses = 0;
     this.hrCap = null;          // ceiling after a high heart rate, kept across steps until it recovers
     this.lastHrCutAt = -1e9; this.overSince = null; this.okSince = null; this.relaxSaid = false;
     this.noHrSaid = false; this.lastTalkTestAt = 0; this.failSaid = false;
@@ -246,7 +247,7 @@ class WorkoutRun {
     if (hr > limit) { if (this.overSince === null) this.overSince = this.elapsed; } else this.overSince = null;
     // Far above the limit, or above it for 2 minutes even with less resistance: stop and rest.
     if (hr >= limit + 10 || (this.overSince !== null && this.elapsed - this.overSince >= 120)) {
-      this.hrCap = 1; this.relaxSaid = false; this._setRes(1);
+      this.hrCap = 1; this.relaxSaid = false; this._setRes(1); this.hrPauses++;
       this.pause('hr');
       this._say('Pulsul este prea mare. Oprește-te și odihnește-te. Apasă „Continuă” când te simți bine.', true, true);
       return true;

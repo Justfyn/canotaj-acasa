@@ -29,6 +29,15 @@ First launch asks for one or two people (name, age). Each has a heart-rate limit
 or one set by their doctor) and their own history. Pick who trains on the home screen.
 History stays on the device (localStorage, persistent storage requested). Demo runs and runs under a minute are not saved.
 
+## 8-week plan and "Cum a fost?"
+- `PLAN` in `js/workouts.js`: 8 weeks x 3 sessions (technique, then easy, intervals, endurance; mobility weekly; strength in week 8).
+  After week 8, weeks 6-8 repeat. The home screen shows "Antrenamentul de azi" for the chosen person.
+- A plan session counts when finished or 80% done; the next one is suggested for the next day or the day after.
+- After each workout of a minute or more: "Cum a fost?" Ușor = resistance +1 for that person from now on (max +2),
+  Greu = -1 (min -2) and a plan session is repeated. Not answering = Potrivit.
+- A heart-rate stop during the workout counts as Greu automatically (no question).
+- Demo mode never changes the plan or the level.
+
 ## Coaching and safety rules
 - Each step sets resistance and speaks its cue; 10 s before the end it announces the next step.
 - Heart rate = median of the last 5 s (one odd reading is ignored).

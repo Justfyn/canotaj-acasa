@@ -11,11 +11,17 @@ const hrFromAge = age => Math.round((220 - age) * 0.7);
 // App settings are shared; each person has an age, a heart-rate limit and a history.
 const settings = Object.assign({ voice: true, demo: false, safetyOk: false, bigText: false }, store.get('settings', {}));
 const saveSettings = () => store.set('settings', settings);
-let people = store.get('people', []);
+// Plan fields: planIdx = next session in PLAN_STEPS, resAdjust = -2..+2 from "Cum a fost?", lastPlanAt = day of the last plan session.
+const newPerson = (name, age) => ({ id: newId(), name, age, hrLimit: hrFromAge(age), hrCustom: false, planIdx: 0, resAdjust: 0, lastPlanAt: null });
+let people = store.get('people', []).map(p => Object.assign({ planIdx: 0, resAdjust: 0, lastPlanAt: null }, p));
 let personId = store.get('person', people[0] ? people[0].id : null);
 const person = () => people.find(p => p.id === personId) || people[0];
 const savePeople = () => { store.set('people', people); store.set('person', personId); };
-const newId = () => 'p' + Date.now().toString(36);
+let idSeq = 0;
+function newId() { return 'p' + Date.now().toString(36) + (idSeq++); }
+const todayStr = () => new Date().toDateString();
+const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+const FEEL = { usor: 'ușor', potrivit: 'potrivit', greu: 'greu' };
 
 let rower = null;          // DomyosRower or SimRower
 let run = null;            // WorkoutRun
@@ -32,6 +38,7 @@ function render(id) {
   if (id === 'history') renderHistory();
   if (id === 'settings') renderSettings();
   if (id === 'setup') renderSetup();
+  if (id === 'plan') renderPlan();
   if (id === 'lesson') showLesson(lessonIdx);
 }
 const depth = () => (history.state && history.state.depth) || 0;
@@ -70,7 +77,7 @@ $('setupOk').addEventListener('click', () => {
   if (!p1.name) { $('setupWarn').textContent = 'Scrie numele.'; return; }
   if (!ageOk(p1.age)) { $('setupWarn').textContent = 'Scrie vârsta (un număr între 30 și 99).'; return; }
   if (p2.name && !ageOk(p2.age)) { $('setupWarn').textContent = `Scrie și vârsta pentru ${p2.name}.`; return; }
-  people = [p1, ...(p2.name ? [p2] : [])].map((p, i) => ({ id: newId() + i, name: p.name, age: p.age, hrLimit: hrFromAge(p.age), hrCustom: false }));
+  people = [p1, ...(p2.name ? [p2] : [])].map(p => newPerson(p.name, p.age));
   personId = people[0].id; savePeople();
   go('home', true);
 });
@@ -90,8 +97,57 @@ function renderHome() {
     const h = document.createElement('p'); h.className = 'hello'; h.textContent = `Bună, ${person().name}!`; box.appendChild(h);
   }
   renderStatus();
+  renderToday();
   $('voiceBanner').hidden = !Speaker.missingRomanian();
 }
+
+// "Antrenamentul de azi": the next session of this person's plan.
+function renderToday() {
+  const p = person(); if (!p) return;
+  const s = planSession(p.planIdx), rested = p.lastPlanAt === todayStr();
+  const firstTime = p.planIdx === 0 && !store.get('history.' + p.id, []).length;
+  $('todayTitle').textContent = `${rested ? 'Următorul' : 'Antrenamentul de azi'}: ${s.workout.title}`;
+  $('todayInfo').textContent = rested ? 'Azi ai lucrat deja. Următorul antrenament: mâine sau poimâine.'
+    : firstTime ? 'Săptămâna 1 din 8. Înainte, uită-te la „Învață tehnica”.'
+    : s.done ? 'Planul e terminat ✓ · menținere'
+    : `Săptămâna ${s.week} din 8 · antrenamentul ${s.day} din 3`;
+  $('btnToday').classList.toggle('primary', !rested);
+  $('btnToday').classList.toggle('rested', rested);
+}
+$('btnToday').addEventListener('click', () => { const s = planSession(person().planIdx); openDetail(s.workout, s.idx); });
+
+function renderPlan() {
+  const p = person(), cur = planSession(p.planIdx);
+  $('planTitle').textContent = (people.length > 1 ? `Planul · ${p.name}` : 'Planul de 8 săptămâni') + (cur.done ? ' ✓' : '');
+  $('planLevel').textContent = p.resAdjust
+    ? `Rezistența e ajustată pentru tine cu ${signed(p.resAdjust)}, după cum ți s-au părut antrenamentele.`
+    : 'Rezistența e cea din plan. Se ajustează după ce răspunzi la „Cum a fost?”.';
+  const list = $('planList'); list.innerHTML = '';
+  PLAN.forEach((week, wi) => {
+    const box = document.createElement('div'); box.className = 'week';
+    box.innerHTML = '<h3></h3><ol></ol>';
+    box.querySelector('h3').textContent = `Săptămâna ${wi + 1}`;
+    week.forEach((id, di) => {
+      const i = wi * 3 + di, w = WORKOUTS.find(x => x.id === id), li = document.createElement('li');
+      const next = i === cur.i, done = cur.done || i < p.planIdx;
+      li.className = next ? 'next' : done ? 'done' : '';
+      li.textContent = `${next ? '→' : done ? '✓' : '○'} ${w.title} · ${ro(totalMin(w), 'minut', 'minute')}${next ? ' (următorul)' : ''}`;
+      box.querySelector('ol').appendChild(li);
+    });
+    list.appendChild(box);
+  });
+}
+let resetArmedAt = 0;
+$('planReset').addEventListener('click', () => {
+  const b = $('planReset');
+  if (Date.now() - resetArmedAt > 5000) {          // first tap only arms it
+    resetArmedAt = Date.now(); b.textContent = 'Apasă din nou ca să reiei planul';
+    setTimeout(() => { if (Date.now() - resetArmedAt >= 5000) b.textContent = 'Reia planul de la început'; }, 5100);
+    return;
+  }
+  resetArmedAt = 0; b.textContent = 'Reia planul de la început';
+  const p = person(); p.planIdx = 0; p.resAdjust = 0; p.lastPlanAt = null; savePeople(); renderPlan();
+});
 
 // ---------- connection ----------
 function renderStatus() {
@@ -178,15 +234,20 @@ function renderWorkouts() {
   }
 }
 
-function openDetail(w) {
-  selected = w;
+let selectedPlan = null;   // plan session index when opened from "Antrenamentul de azi"
+function openDetail(w, planIdx = null) {
+  selected = w; selectedPlan = planIdx;
+  const adj = w.type === 'row' ? person().resAdjust : 0;
+  const ps = planIdx !== null ? planSession(planIdx) : null;
   $('detailTitle').textContent = w.title;
-  $('detailDesc').textContent = `${w.desc} Durata: ${ro(totalMin(w), 'minut', 'minute')}.`;
+  $('detailDesc').textContent = (ps ? (ps.done ? 'Din plan (menținere). ' : `Din plan: săptămâna ${ps.week}, antrenamentul ${ps.day}. `) : '')
+    + `${w.desc} Durata: ${ro(totalMin(w), 'minut', 'minute')}.`
+    + (adj ? ` Rezistența e ajustată pentru tine (${signed(adj)}).` : '');
   const ol = $('detailSteps'); ol.innerHTML = '';
   for (const s of w.steps) {
     const li = document.createElement('li');
     const dur = s.sec >= 60 && s.sec % 60 === 0 ? `${s.sec / 60} min` : `${s.sec} s`;
-    li.textContent = w.type === 'row' ? `${s.name} – ${dur}, rezistență ${s.res}` : `${s.name} – ${dur}`;
+    li.textContent = w.type === 'row' ? `${s.name} – ${dur}, rezistență ${Math.max(1, s.res + adj)}` : `${s.name} – ${dur}`;
     ol.appendChild(li);
   }
   const needRower = w.type === 'row' && !(rower && rower.connected) && !settings.demo;
@@ -209,8 +270,8 @@ async function lockScreen() {
 
 async function startRun(w) {
   const p = person();
-  run = new WorkoutRun(w, { rower: w.type === 'row' ? rower : null, settings: { hrLimit: p.hrLimit }, onUpdate: renderRun, onFinish: finishRun });
-  run.personId = p.id;
+  run = new WorkoutRun(w, { rower: w.type === 'row' ? rower : null, settings: { hrLimit: p.hrLimit, resAdjust: w.type === 'row' ? p.resAdjust : 0 }, onUpdate: renderRun, onFinish: finishRun });
+  run.personId = p.id; run.planIdx = selectedPlan;
   $('runTitle').textContent = people.length > 1 ? `${w.title} · ${p.name}` : w.title;
   $('runSide').hidden = w.type !== 'row';
   $('runSay').textContent = '';
@@ -256,17 +317,28 @@ function renderRun(r) {
 function saveRun(r) {
   if (r.saved || settings.demo) return;
   const sum = r.summary(); if (sum.seconds < 60) return;
-  r.saved = true;
+  r.saved = true; r.savedDate = sum.date;
   const key = 'history.' + r.personId, h = store.get(key, []);
   h.unshift(sum); store.set(key, h.slice(0, 500));
 }
 
+// Plan: a session counts when finished (or 80% done). A heart-rate stop lowers the level and repeats it.
+let lastDone = null;
 function finishRun(r, completed) {
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   closeStop();
   saveRun(r); store.set('draft', null);
   run = null;
-  const sec = Math.round(r.elapsed);
+  const p = people.find(x => x.id === r.personId);
+  const sec = Math.round(r.elapsed), counts = completed || r.elapsed >= 0.8 * r.total;
+  const isPlan = r.planIdx !== null && r.planIdx !== undefined && !!p && r.planIdx === p.planIdx;
+  let planAdvanced = false;
+  if (!settings.demo && p) {
+    if (r.hrPauses && r.isRow) p.resAdjust = Math.max(-2, p.resAdjust - 1);
+    if (isPlan && counts && !r.hrPauses) { p.planIdx++; planAdvanced = true; }
+    if (isPlan && (counts || r.hrPauses)) p.lastPlanAt = todayStr();
+    savePeople();
+  }
   const dur = sec < 60 ? ro(sec, 'secundă', 'secunde') : ro(Math.round(sec / 60), 'minut', 'minute');
   const parts = [`${completed ? 'Ai terminat' : 'Ai oprit'} „${r.def.title}” după ${dur}.`];
   if (r.isRow) {
@@ -274,11 +346,52 @@ function finishRun(r, completed) {
     if (sum.meters) parts.push(`Distanță: ${ro(sum.meters, 'metru', 'metri')}.`);
     if (sum.avgHr) parts.push(`Puls mediu: ${sum.avgHr}, maxim: ${sum.maxHr}.`);
   }
+  if (r.hrPauses) parts.push(`Pulsul a trecut de limită, așa că data viitoare pun rezistența mai mică${isPlan ? ' și repetăm antrenamentul' : ''}.`);
   if (settings.demo) parts.push('Mod demonstrație: antrenamentul nu s-a salvat.');
   else if (sec < 60) parts.push('Antrenamentele mai scurte de un minut nu se salvează în istoric.');
   $('doneText').textContent = parts.join(' ');
+  if (planAdvanced) {   // separate, so "Greu" can take it back
+    const next = planSession(p.planIdx), s = document.createElement('span');
+    s.id = 'doneNext';
+    s.textContent = ' ' + (p.planIdx === PLAN_STEPS.length ? 'Ai terminat planul de 8 săptămâni! De acum repetăm ultimele trei săptămâni.'
+      : `Următorul din plan: „${next.workout.title}”, mâine sau poimâine.`);
+    $('doneText').appendChild(s);
+  }
+  const askFeel = sec >= 60 && !r.hrPauses;
+  lastDone = { personId: r.personId, isRow: r.isRow, planAdvanced, planIdx: r.planIdx, date: r.savedDate, answered: false };
+  $('feelCard').hidden = !askFeel; $('feelBtns').hidden = false; $('feelReply').hidden = true;
   go('done', true);
+  if (askFeel) Speaker.say('Cum a fost? Ușor, potrivit sau greu?');
 }
+
+// "Cum a fost?": changes the person's resistance level (-2..+2); "Greu" also repeats a plan session.
+function giveFeedback(feel) {
+  const c = lastDone; if (!c || c.answered) return;
+  c.answered = true;
+  const p = people.find(x => x.id === c.personId), adj = p ? p.resAdjust : 0;
+  let msg;
+  if (feel === 'usor') msg = !c.isRow ? 'Bine! Mergem mai departe.'
+    : adj >= 2 ? 'Bine! Rezistența e deja la cea mai mare ajustare; poți încerca un antrenament mai lung.'
+    : 'Bine! Data viitoare pun rezistența puțin mai mare.';
+  else if (feel === 'potrivit') msg = c.planAdvanced ? 'Perfect. Continuăm planul.' : 'Perfect.';
+  else msg = c.isRow
+    ? `Am înțeles. Data viitoare pun rezistența mai mică${c.planAdvanced ? ' și repetăm antrenamentul' : ''}.`
+    : `Am înțeles.${c.planAdvanced ? ' Data viitoare îl repetăm.' : ''} Fă exercițiile mai încet și ține-te de scaun.`;
+  if (settings.demo) msg += ' (Mod demonstrație: nu se salvează.)';
+  else if (p) {
+    if (c.isRow && feel === 'usor') p.resAdjust = Math.min(2, adj + 1);
+    if (c.isRow && feel === 'greu') p.resAdjust = Math.max(-2, adj - 1);
+    if (feel === 'greu' && c.planAdvanced) { p.planIdx = c.planIdx; const n = $('doneNext'); if (n) n.remove(); }
+    savePeople();
+    if (c.date) {
+      const key = 'history.' + p.id, h = store.get(key, []), e = h.find(x => x.date === c.date);
+      if (e) { e.feel = feel; store.set(key, h); }
+    }
+  }
+  $('feelBtns').hidden = true; $('feelReply').hidden = false; $('feelReply').textContent = msg;
+  Speaker.say(msg, true);
+}
+document.querySelectorAll('[data-feel]').forEach(b => b.addEventListener('click', () => giveFeedback(b.dataset.feel)));
 
 $('btnPause').addEventListener('click', () => {
   if (!run) return;
@@ -368,7 +481,7 @@ function renderHistory() {
   for (const x of h.slice(0, 60)) {
     const d = new Date(x.date);
     const card = document.createElement('div'); card.className = 'hcard';
-    const extra = [x.meters ? `${x.meters} m` : '', x.avgHr ? `puls mediu ${x.avgHr}` : ''].filter(Boolean).join(' · ');
+    const extra = [x.meters ? `${x.meters} m` : '', x.avgHr ? `puls mediu ${x.avgHr}` : '', x.feel ? FEEL[x.feel] : ''].filter(Boolean).join(' · ');
     card.innerHTML = '<h3></h3><div class="meta"></div>';
     card.querySelector('h3').textContent = x.title;
     card.querySelector('.meta').textContent =
@@ -413,7 +526,7 @@ $('setHr').addEventListener('change', e => {
 });
 $('hrReset').addEventListener('click', () => { const p = person(); p.hrLimit = hrFromAge(p.age); p.hrCustom = false; savePeople(); renderSettings(); });
 $('addPerson').addEventListener('click', () => {
-  const p = { id: newId(), name: `Persoana ${people.length + 1}`, age: 62, hrLimit: hrFromAge(62), hrCustom: false };
+  const p = newPerson(`Persoana ${people.length + 1}`, 62);
   people.push(p); personId = p.id; savePeople(); renderSettings();
   $('setName').focus(); $('setName').select();
 });
