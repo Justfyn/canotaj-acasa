@@ -1,0 +1,69 @@
+:root {
+  --bg: #f4f6fa; --card: #fff; --text: #14202e; --muted: #5a6878;
+  --primary: #0b5bd3; --primary-text: #fff; --danger: #c62828; --ok: #2e7d32; --warn: #b26a00;
+  font-size: 20px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.screen { display: none; padding: 16px 16px 32px; max-width: 760px; margin: 0 auto; }
+.screen.active { display: block; }
+h1 { font-size: 1.8rem; margin: 8px 0 16px; }
+h2 { font-size: 1.3rem; margin: 8px 0; }
+.big-text { font-size: 1.1rem; line-height: 1.5; }
+.card { background: var(--card); border-radius: 16px; padding: 16px; margin: 12px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.hint { color: var(--muted); font-size: .85rem; }
+.warn { color: var(--warn); font-weight: 600; }
+
+.btn { display: block; width: 100%; min-height: 64px; margin: 10px 0; padding: 12px 16px;
+  font-size: 1.15rem; font-weight: 600; border: 0; border-radius: 16px;
+  background: #dde6f3; color: var(--text); cursor: pointer; }
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--primary); color: var(--primary-text); }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.light { background: transparent; border: 2px solid #c5d0de; }
+.btn.small { min-height: 56px; font-size: 1rem; }
+.row-btns { display: flex; gap: 10px; }
+.row-btns .btn { flex: 1; }
+
+.topbar { display: flex; align-items: center; gap: 8px; }
+.back { background: none; border: 0; font-size: 1.05rem; color: var(--primary); padding: 12px 8px 12px 0; cursor: pointer; }
+
+.status { padding: 10px 14px; border-radius: 12px; font-weight: 600; margin-bottom: 8px; }
+.status.off { background: #fde8e8; color: var(--danger); }
+.status.on { background: #e3f4e5; color: var(--ok); }
+.status.demo { background: #fff3dc; color: var(--warn); }
+
+.wcard { background: var(--card); border-radius: 16px; padding: 16px; margin: 12px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); cursor: pointer; }
+.wcard h3 { margin: 0 0 4px; font-size: 1.2rem; }
+.wcard .meta { color: var(--muted); font-size: .9rem; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 10px; background: #e7eefb; color: var(--primary); font-size: .8rem; font-weight: 600; margin-right: 6px; }
+.steps { font-size: 1rem; line-height: 1.6; padding-left: 1.4em; }
+
+.run-head { text-align: center; }
+.run-title { color: var(--muted); font-size: .95rem; }
+.run-step { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+.run-remaining { font-size: 4.2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.run-total { color: var(--muted); font-size: .9rem; }
+.progress { height: 12px; background: #dde6f3; border-radius: 6px; overflow: hidden; margin: 6px 0; }
+.progress div { height: 100%; width: 0; background: var(--primary); transition: width .5s; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.tile { background: var(--card); border-radius: 16px; padding: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.tile .v { display: block; font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tile .l { color: var(--muted); font-size: .85rem; }
+.tile.hot { background: #fde8e8; }
+.tile.hot .v { color: var(--danger); }
+.say { min-height: 3.2em; background: #e7eefb; border-radius: 14px; padding: 12px; font-size: 1.05rem; line-height: 1.4; }
+.ex-text { font-size: 1.3rem; line-height: 1.5; }
+
+.figure { width: 100%; height: auto; background: #fff; border-radius: 16px; }
+.phase { text-align: center; font-weight: 700; color: var(--primary); min-height: 1.4em; margin-top: 6px; }
+.dots { display: flex; justify-content: center; gap: 8px; margin: 10px 0; }
+.dots span { width: 12px; height: 12px; border-radius: 50%; background: #c5d0de; }
+.dots span.on { background: var(--primary); }
+
+.field { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 1.05rem; margin: 10px 0; }
+.field input[type=number] { width: 110px; font-size: 1.2rem; padding: 10px; border-radius: 10px; border: 1px solid #c5d0de; }
+.field.check { justify-content: flex-start; }
+.field input[type=checkbox] { width: 28px; height: 28px; }
+.hrow { display: flex; justify-content: space-between; gap: 8px; }
