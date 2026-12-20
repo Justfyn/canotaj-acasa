@@ -7,13 +7,13 @@ const BODY = {
   thigh: 60, shin: 62, torso: 70, neck: 20, upper: 42, fore: 40,
 };
 const POSES = {
-  catch:    { seat: 275, lean: 22, arms: 0 },   // knees bent, shins near vertical, arms straight
+  catch:    { seat: 266, lean: 18, arms: 0 },   // knees bent, shins near vertical (12°), arms straight (167°)
   legs:     { seat: 214, lean: 22, arms: 0 },   // legs pushed, body still forward
   body:     { seat: 214, lean: -15, arms: 0 },  // body swung slightly back
   finish:   { seat: 214, lean: -15, arms: 1 },  // handle to the lower ribs
   armsAway: { seat: 214, lean: -15, arms: 0 },
   bodyOver: { seat: 214, lean: 22, arms: 0 },
-  slide:    { seat: 275, lean: 22, arms: 0 },   // knees bend last, slide slowly
+  slide:    { seat: 266, lean: 18, arms: 0 },   // knees bend last, slide slowly
 };
 const PHASE_LABEL = {
   catch: 'Poziția de start', legs: 'Picioarele', body: 'Corpul', finish: 'Brațele',
@@ -54,7 +54,7 @@ function solve(p) {
   const shoulder = add(hip, mul(dir, B.torso));
   const head = add(hip, mul(dir, B.torso + B.neck));
   const toChain = sub(B.chain, shoulder);
-  const reach = Math.min(B.upper + B.fore - 1, len(toChain) - 6);
+  const reach = Math.min(B.upper + B.fore - 0.5, len(toChain) - 6);
   const out = add(shoulder, mul(toChain, reach / len(toChain)));            // arms straight towards the handle
   const ribs = add(add(hip, mul(dir, B.torso * 0.55)), mul(fwd, 14));       // handle at the lower ribs
   const hand = add(mul(out, 1 - p.arms), mul(ribs, p.arms));

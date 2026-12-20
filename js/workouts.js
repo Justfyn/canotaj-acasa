@@ -61,7 +61,7 @@ const WORKOUTS = [
     steps: [
       { sec: m(5), res: 2, spm: [16, 20], name: 'Încălzire', say: 'Încălzire. Vâslește ușor.' },
       ...[1, 2, 3, 4].flatMap(i => [
-        { sec: 60, res: 5, spm: [14, 18], name: `Forță ${i} din 4`, say: i === 1 ? 'Rezistență mai mare. Trageri rare și puternice, din picioare. Spatele drept. Expiră când tragi, nu ține aerul.' : `Forță, repriza ${i}. Rar și puternic. Nu ține aerul.` },
+        { sec: 60, res: 5, spm: [14, 18], name: `Forță ${i} din 4`, say: i === 1 ? 'Rezistență mai mare. Trageri rare și puternice, din picioare. Spatele drept. Expiră când tragi, nu-ți ține respirația.' : `Forță, repriza ${i}. Rar și puternic. Nu-ți ține respirația.` },
         { sec: 90, res: 2, spm: [16, 20], name: 'Odihnă activă', say: 'Odihnă activă. Ușor.' },
       ]),
       { sec: m(4), res: 1, spm: [14, 20], name: 'Revenire după efort', say: 'Revenire după efort. Încetinește și respiră adânc.' },
@@ -116,5 +116,5 @@ const LESSON = [
   { title: 'Corpul, apoi brațele', anim: 'drive', say: 'Când picioarele sunt aproape întinse, lasă-te puțin pe spate, doar puțin, apoi trage mânerul spre partea de jos a pieptului. Coatele merg pe lângă corp.' },
   { title: 'Întoarcerea', anim: 'recovery', say: 'Te întorci în ordine inversă. Întâi întinzi brațele, apoi apleci ușor corpul înainte. Abia după ce mânerul a trecut de genunchi, îndoi genunchii și aluneci încet spre pedale.' },
   { title: 'Ritmul', anim: 'full', say: 'Tragerea e hotărâtă, întoarcerea e lentă, cam de două ori mai lungă. Numără: unu la tragere, doi, trei la întoarcere. La început, șaisprezece până la douăzeci de trageri pe minut sunt perfecte.' },
-  { title: 'Atenție', anim: 'full', say: 'Ține spatele drept și umerii relaxați. Nu trage cu brațele la început. Expiră când tragi, nu ține aerul. Dacă simți durere, amețeală sau lipsă de aer, oprește-te imediat.' },
+  { title: 'Atenție', anim: 'full', say: 'Ține spatele drept și umerii relaxați. Nu trage cu brațele la început. Expiră când tragi, nu-ți ține respirația. Dacă simți durere, amețeală sau lipsă de aer, oprește-te imediat.' },
 ];

@@ -221,6 +221,7 @@ class DomyosRower extends EventTarget {
       if (lvl !== last) { tries = 0; last = lvl; }
       if (tries >= 3 || !this.tx) return;
       tries++;
+      this.confirmedRes = null;   // once a command is out, the level is unknown until the console echoes one
       const w = this._waitEcho(f => f[10] === lvl, 800);
       try { await this._write(resistanceFrame(lvl)); } catch (e) { this._settle(w, false); return; }
       if (await w.promise) this.confirmedRes = lvl;

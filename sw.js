@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION after changing any file.
-const VERSION = 'canotaj-v5';
+const VERSION = 'canotaj-v6';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'js/ble.js', 'js/workouts.js', 'js/coach.js', 'js/anim.js', 'js/app.js'];
 
@@ -27,7 +27,9 @@ self.addEventListener('fetch', e => {
   e.waitUntil(net.then(() => saving).catch(() => {}));
   const saved = () => caches.match(req, { ignoreSearch: true });
   const slow = new Promise(res => setTimeout(res, 3000)).then(saved);
+  // A server error (404/500) is not better than the saved copy: use the copy when there is one.
+  const good = r => r && r.ok ? r : saved().then(c => c || r || net);
   e.respondWith(Promise.race([net, slow])
-    .then(r => r || net)
+    .then(good)
     .catch(() => saved().then(r => r || Response.error())));
 });
