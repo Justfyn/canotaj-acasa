@@ -1,42 +1,82 @@
-// Side-view rowing figure. Poses are joint positions; frames are interpolated between them.
+// Side-view rowing figure. A pose is { seat x, torso lean in degrees (+ forward), arms 0 straight .. 1 pulled in };
+// joints are solved from fixed limb lengths, so limbs never stretch between poses.
 'use strict';
 
-const POSES = {
-  catch:   { hip: [250, 150], knee: [298, 102], shoulder: [292, 84], elbow: [318, 102], hand: [342, 118], head: [306, 64] },
-  legs:    { hip: [175, 150], knee: [248, 138], shoulder: [205, 80], elbow: [235, 100], hand: [262, 116], head: [218, 60] },
-  finish:  { hip: [165, 150], knee: [245, 147], shoulder: [145, 82], elbow: [130, 118], hand: [182, 112], head: [143, 60] },
-  armsOut: { hip: [168, 150], knee: [246, 147], shoulder: [205, 82], elbow: [235, 100], hand: [262, 116], head: [218, 62] },
+const BODY = {
+  foot: [330, 162], hipY: 132, chain: [350, 128],
+  thigh: 60, shin: 62, torso: 70, neck: 20, upper: 42, fore: 40,
 };
-const FOOT = [338, 160];
-
-// Each sequence: [pose, seconds to reach it from the previous one]
+const POSES = {
+  catch:    { seat: 275, lean: 22, arms: 0 },   // knees bent, shins near vertical, arms straight
+  legs:     { seat: 214, lean: 22, arms: 0 },   // legs pushed, body still forward
+  body:     { seat: 214, lean: -15, arms: 0 },  // body swung slightly back
+  finish:   { seat: 214, lean: -15, arms: 1 },  // handle to the lower ribs
+  armsAway: { seat: 214, lean: -15, arms: 0 },
+  bodyOver: { seat: 214, lean: 22, arms: 0 },
+  slide:    { seat: 275, lean: 22, arms: 0 },   // knees bend last, slide slowly
+};
+const PHASE_LABEL = {
+  catch: 'Poziția de start', legs: 'Picioarele', body: 'Corpul', finish: 'Brațele',
+  armsAway: 'Întâi brațele', bodyOver: 'Apoi corpul', slide: 'Apoi genunchii, încet',
+};
+// Each sequence: [pose, seconds to reach it from the previous one]. Drive ~1 s, recovery ~2 s.
 const SEQUENCES = {
   catch: [['catch', 1]],
   legs: [['catch', 0.8], ['legs', 1.0], ['legs', 0.6], ['catch', 0.01]],
-  drive: [['legs', 0.8], ['finish', 1.0], ['finish', 0.6], ['legs', 0.01]],
-  recovery: [['finish', 0.8], ['armsOut', 0.9], ['catch', 1.4], ['catch', 0.6], ['finish', 0.01]],
-  full: [['catch', 0.3], ['legs', 0.6], ['finish', 0.4], ['armsOut', 0.7], ['catch', 1.3]],
+  drive: [['legs', 0.8], ['body', 0.5], ['finish', 0.6], ['finish', 0.7], ['legs', 0.01]],
+  recovery: [['finish', 0.8], ['armsAway', 0.6], ['bodyOver', 0.6], ['slide', 1.3], ['slide', 0.6], ['finish', 0.01]],
+  full: [['catch', 0.3], ['legs', 0.45], ['body', 0.25], ['finish', 0.3], ['armsAway', 0.4], ['bodyOver', 0.4], ['slide', 1.2]],
 };
-const PHASE_LABEL = { catch: 'Start', legs: 'Picioarele', finish: 'Corpul și brațele', armsOut: 'Revenire' };
 
-const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const len = a => Math.hypot(a[0], a[1]);
 const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+// Middle joint of a two-part limb from a to b. up: the joint with the smaller y (knee); else the lower one (elbow).
+function joint(a, b, l1, l2, up) {
+  const d = Math.min(len(sub(b, a)), l1 + l2 - 0.01);
+  const u = mul(sub(b, a), 1 / (len(sub(b, a)) || 1));
+  const cos = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
+  const al = Math.acos(cos);
+  const rot = s => [u[0] * Math.cos(s * al) - u[1] * Math.sin(s * al), u[0] * Math.sin(s * al) + u[1] * Math.cos(s * al)];
+  const j1 = add(a, mul(rot(1), l1)), j2 = add(a, mul(rot(-1), l1));
+  return (j1[1] < j2[1]) === up ? j1 : j2;
+}
+
+function solve(p) {
+  const B = BODY, a = p.lean * Math.PI / 180;
+  const dir = [Math.sin(a), -Math.cos(a)];          // hip → shoulder
+  const fwd = [Math.cos(a), Math.sin(a)];           // towards the feet, across the torso
+  const hip = [p.seat, B.hipY];
+  const knee = joint(hip, B.foot, B.thigh, B.shin, true);
+  const shoulder = add(hip, mul(dir, B.torso));
+  const head = add(hip, mul(dir, B.torso + B.neck));
+  const toChain = sub(B.chain, shoulder);
+  const reach = Math.min(B.upper + B.fore - 1, len(toChain) - 6);
+  const out = add(shoulder, mul(toChain, reach / len(toChain)));            // arms straight towards the handle
+  const ribs = add(add(hip, mul(dir, B.torso * 0.55)), mul(fwd, 14));       // handle at the lower ribs
+  const hand = add(mul(out, 1 - p.arms), mul(ribs, p.arms));
+  const elbow = joint(shoulder, hand, B.upper, B.fore, false);
+  return { hip, knee, shoulder, head, hand, elbow };
+}
 
 class RowerFigure {
   constructor(svg) {
     this.svg = svg; this.seq = SEQUENCES.full; this.t0 = performance.now(); this.raf = null;
     svg.setAttribute('viewBox', '0 0 400 200');
     svg.innerHTML = `
-      <rect x="40" y="168" width="330" height="8" rx="4" fill="#9aa5b1"/>
-      <rect x="330" y="120" width="60" height="56" rx="10" fill="#4a5560"/>
-      <circle cx="362" cy="140" r="16" fill="#2c343c"/>
-      <rect x="326" y="150" width="14" height="18" fill="#4a5560"/>
+      <rect x="40" y="172" width="320" height="8" rx="4" fill="#9aa5b1"/>
+      <rect x="352" y="112" width="44" height="68" rx="10" fill="#4a5560"/>
+      <circle cx="374" cy="138" r="15" fill="#2c343c"/>
+      <rect x="324" y="148" width="12" height="26" rx="3" fill="#4a5560"/>
       <line id="chain" stroke="#2c343c" stroke-width="3"/>
-      <rect id="seat" width="56" height="10" rx="4" fill="#2c343c"/>
+      <rect id="seat" width="52" height="10" rx="4" fill="#2c343c"/>
       <polyline id="leg" fill="none" stroke="#1f6feb" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
       <line id="torso" stroke="#1f6feb" stroke-width="18" stroke-linecap="round"/>
       <polyline id="arm" fill="none" stroke="#3b8cff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle id="head" r="15" fill="#f2c9a0"/>
+      <circle id="head" r="14" fill="#f2c9a0"/>
       <rect id="handle" width="8" height="22" rx="3" fill="#111"/>`;
     this.el = id => svg.querySelector('#' + id);
   }
@@ -51,7 +91,7 @@ class RowerFigure {
       const target = POSES[name];
       if (t <= dur) {
         const k = ease(dur ? t / dur : 1), out = {};
-        for (const j in target) out[j] = lerp(prev[j], target[j], k);
+        for (const j in target) out[j] = prev[j] + (target[j] - prev[j]) * k;
         return { pose: out, label: PHASE_LABEL[name] };
       }
       t -= dur; prev = target;
@@ -59,16 +99,17 @@ class RowerFigure {
     return { pose: POSES.catch, label: '' };
   }
   _draw() {
-    const { pose: p, label } = this._poseAt((performance.now() - this.t0) / 1000);
+    const { pose, label } = this._poseAt((performance.now() - this.t0) / 1000);
+    const p = solve(pose);
     const set = (id, attrs) => { const e = this.el(id); for (const k in attrs) e.setAttribute(k, attrs[k]); };
-    const pts = a => a.map(q => q.join(',')).join(' ');
-    set('seat', { x: p.hip[0] - 28, y: 158 });
-    set('leg', { points: pts([p.hip, p.knee, FOOT]) });
+    const pts = a => a.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ');
+    set('seat', { x: p.hip[0] - 26, y: BODY.hipY + 6 });
+    set('leg', { points: pts([p.hip, p.knee, BODY.foot]) });
     set('torso', { x1: p.hip[0], y1: p.hip[1], x2: p.shoulder[0], y2: p.shoulder[1] });
     set('arm', { points: pts([p.shoulder, p.elbow, p.hand]) });
     set('head', { cx: p.head[0], cy: p.head[1] });
     set('handle', { x: p.hand[0] - 4, y: p.hand[1] - 11 });
-    set('chain', { x1: p.hand[0], y1: p.hand[1], x2: 350, y2: 138 });
+    set('chain', { x1: p.hand[0], y1: p.hand[1], x2: BODY.chain[0] + 10, y2: BODY.chain[1] });
     if (this.onPhase && label !== this._lastLabel) { this._lastLabel = label; this.onPhase(label); }
   }
 }

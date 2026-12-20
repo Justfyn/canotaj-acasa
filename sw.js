@@ -1,19 +1,33 @@
 // Offline cache. Bump VERSION after changing any file.
-const VERSION = 'canotaj-v2';
+const VERSION = 'canotaj-v3';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'js/ble.js', 'js/workouts.js', 'js/coach.js', 'js/anim.js', 'js/app.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION)
+    .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
+// Remove only this app's old caches (other apps on the same site keep theirs).
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('canotaj-') && k !== VERSION).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
-// Network first (so updates arrive), cache when offline.
+// Network first, so updates arrive. If the network takes over 3 s or fails, use the saved copy.
+// Only good responses are saved; 'no-cache' asks the server, so files of different versions don't mix.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => {
-    const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return r;
-  }).catch(() => caches.match(e.request)));
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  let saving = Promise.resolve();
+  const net = fetch(req, { cache: 'no-cache' }).then(r => {
+    if (r.ok) { const copy = r.clone(); saving = caches.open(VERSION).then(c => c.put(req, copy)); }
+    return r;
+  });
+  e.waitUntil(net.then(() => saving).catch(() => {}));
+  const saved = () => caches.match(req, { ignoreSearch: true });
+  const slow = new Promise(res => setTimeout(res, 3000)).then(saved);
+  e.respondWith(Promise.race([net, slow])
+    .then(r => r || net)
+    .catch(() => saved().then(r => r || Response.error())));
 });
